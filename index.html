@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RMSProp Dynamics Visualizer</title>
+<title>RMSProp on a quadratic loss</title>
 <script>
 MathJax = { tex:{ inlineMath:[['\\(','\\)']], displayMath:[['\\[','\\]']] }, svg:{ fontCache:'global' } };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
 <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
 <style>
+@font-face{font-family:'Google Sans Flex';src:url('/fonts/google-sans-flex.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap;}
 :root, [data-theme="dark"]{ --bg:#0f1117; --panel:#181c26; --sub:#12151d; --ink:#e8e6df; --muted:#a9a496; --accent:#c9a45c; --accent2:#7fb2c9; --line:#2a2f3d; --green:#57d38c; --mag:#d67ad6;}
 [data-theme="light"]{ --bg:#f5f3ec; --panel:#ffffff; --sub:#f0eee6; --ink:#1e2230; --muted:#5c6270; --accent:#9a6b1f; --accent2:#2b6f8c; --line:#d8d4c8; --green:#1f9d57; --mag:#a534a5;}
 *{box-sizing:border-box;}
 body{ margin:0; background:var(--bg); color:var(--ink);
-  font-family: Cambria, 'Cambria Math', 'Gentium Book Plus', 'Charter', 'Palatino Linotype', 'Book Antiqua', serif; line-height:1.55; transition:background .2s,color .2s; }
+  font-family: 'Google Sans Flex', Arial, sans-serif; line-height:1.55; transition:background .2s,color .2s; }
 header{ padding:34px 24px 20px; text-align:center; border-bottom:1px solid var(--line); position:relative; }
 header h1{ font-size:2rem; margin:0 0 6px; color:var(--accent); }
 header p{ color:var(--muted); margin:0; font-size:.98rem; }
@@ -28,7 +29,7 @@ header p{ color:var(--muted); margin:0; font-size:.98rem; }
 .row.r2{ grid-template-columns:repeat(2,1fr); }
 .ctl{ display:flex; flex-direction:column; gap:5px; }
 .ctl label{ font-size:.85rem; color:var(--accent2); font-weight:600; }
-.ctl input{ background:var(--sub); border:1px solid var(--line); color:var(--ink); border-radius:6px; padding:7px 9px; font-size:.92rem; font-family:'Cambria Math', Cambria, serif; }
+.ctl input{ background:var(--sub); border:1px solid var(--line); color:var(--ink); border-radius:6px; padding:7px 9px; font-size:.92rem; font-family:inherit; }
 .ctl input[type=range]{ padding:0; accent-color:var(--accent); }
 .sliderline{ display:flex; align-items:center; gap:10px; }
 .sliderline input[type=range]{ flex:1; }
@@ -48,27 +49,27 @@ button.act:hover{ filter:brightness(1.08); }
 <body>
 <header>
   <button id="themeBtn">Switch to light mode</button>
-  <h1>RMSProp Dynamics Visualizer</h1>
-  <p>Side-by-side 3-D phase portraits of position \(X\) and memory \(V\), in rescaled coordinates.</p>
+  <h1>RMSProp on a quadratic loss</h1>
+  <p>Choose a loss function, the hyperparameters and a starting point. The page runs RMSProp and plots where the parameters and the memory variables go.</p>
 </header>
 
 <div class="wrap">
 <div class="panel">
   <div class="formula">
-    <b>Loss.</b> RMSProp is run on the quadratic loss
+    The loss function is
     \[ f(X)=\tfrac12\,X^\top A X,\qquad \nabla f(X)=A X, \]
-    where the loss matrix is a diagonal spectrum rotated by three Euler angles,
-    \[ A=Q\,\Lambda\,Q^\top,\quad \Lambda=\operatorname{diag}(\lambda_1,\lambda_2,\lambda_3),\quad Q=R_z(\theta_z)R_y(\theta_y)R_x(\theta_x), \]
-    with \(R_x,R_y,R_z\) the standard rotation matrices (angles in degrees below).
+    with
+    \[ A=Q\,\Lambda\,Q^\top,\quad \Lambda=\operatorname{diag}(\lambda_1,\lambda_2,\lambda_3),\quad Q=R_z(\theta_z)R_y(\theta_y)R_x(\theta_x). \]
+    You choose the eigenvalues \(\lambda_i\) and the three rotation angles, in degrees.
     <br><br>
-    <b>Map (unscaled coordinates).</b> With learning rate \(h\), decay \(\beta\), and stabilizer \(\varepsilon\) (all operations component-wise):
+    RMSProp with learning rate \(h\), decay rate \(\beta\) and \(\varepsilon\) updates each coordinate by
     \[ V_{n+1}=\beta\,V_n+(1-\beta)\,\big(\nabla f(X_n)\big)^2,\qquad
        X_{n+1}=X_n-\dfrac{h\,\nabla f(X_n)}{\sqrt{V_{n+1}}+\varepsilon}. \]
     <br>
-    <b>Map (rescaled coordinates).</b> Writing \(\tilde X=X/h\) and \(\tilde V=\sqrt{V}/h\), the same dynamics become
+    The plots use \(\tilde X=X/h\) and \(\tilde V=\sqrt{V}/h\), which satisfy
     \[ \tilde V_{n+1}=\sqrt{\,\beta\,\tilde V_n^{2}+(1-\beta)\,\big(\nabla f(\tilde X_n)\big)^2\,},\qquad
        \tilde X_{n+1}=\tilde X_n-\dfrac{\nabla f(\tilde X_n)}{\tilde V_{n+1}+\varepsilon/h}. \]
-    The plots and the initial-condition inputs use these rescaled variables \((\tilde X,\tilde V)=(X/h,\ \sqrt{V}/h)\). The learning-rate field is given in units of \(10^{-6}\).
+    Starting points are entered in these variables, and the learning rate is in units of \(10^{-6}\).
   </div>
 
   <div class="row r3">
@@ -106,7 +107,7 @@ button.act:hover{ filter:brightness(1.08); }
 
   <div class="row r2">
     <div class="ctl">
-      <label>Initial position X&#8320; (rescaled)</label>
+      <label>Initial parameters X&#8320; (rescaled)</label>
       <div class="icgrid"><input type="text" id="x01" value="0.3"><input type="text" id="x02" value="0.4"><input type="text" id="x03" value="-0.3"></div>
     </div>
     <div class="ctl">
@@ -116,21 +117,21 @@ button.act:hover{ filter:brightness(1.08); }
   </div>
 
   <div class="row r2">
-    <div class="ctl"><label>Warmup (burn-in) iterations</label><input type="text" id="warmup" value="200000"></div>
-    <div class="ctl"><label>Visualization points</label><input type="text" id="vispts" value="20000"></div>
+    <div class="ctl"><label>Steps discarded before plotting</label><input type="text" id="warmup" value="200000"></div>
+    <div class="ctl"><label>Steps plotted</label><input type="text" id="vispts" value="20000"></div>
   </div>
 
   <div class="row r2">
     <div class="ctl"><label>Point size</label><input type="text" id="psize" value="1.5"></div>
-    <div class="ctl"><label>Alpha (opacity 0&ndash;1)</label><input type="text" id="alpha" value="0.8"></div>
+    <div class="ctl"><label>Opacity (0 to 1)</label><input type="text" id="alpha" value="0.8"></div>
   </div>
 
-  <div class="btnrow"><button class="act" id="prefix1">Prefix 1</button><span id="status">Ready.</span></div>
+  <div class="btnrow"><button class="act" id="prefix1">Reset to defaults</button><span id="status">Ready.</span></div>
 </div>
 
 <div class="plots">
-  <div class="plotcard"><h3>Position Dynamics (X-Phase)</h3><div id="plotX" class="plot"></div></div>
-  <div class="plotcard"><h3>Memory Dynamics (V-Phase)</h3><div id="plotW" class="plot"></div></div>
+  <div class="plotcard"><h3>Parameters (X/h)</h3><div id="plotX" class="plot"></div></div>
+  <div class="plotcard"><h3>Memory (&radic;V/h)</h3><div id="plotW" class="plot"></div></div>
 </div>
 </div>
 
@@ -199,7 +200,7 @@ var lastRes=null, lastPs=1.5, lastAlpha=0.8;
 function draw(res,ps,alpha){
   lastRes=res; lastPs=ps; lastAlpha=alpha;
   var C=themeColors();
-  var common={paper_bgcolor:C.paper,font:{color:C.ink,family:'Cambria, serif'},margin:{l:0,r:0,t:0,b:0}};
+  var common={paper_bgcolor:C.paper,font:{color:C.ink,family:"'Google Sans Flex', Arial, sans-serif"},margin:{l:0,r:0,t:0,b:0}};
   Plotly.react('plotX',[{type:'scatter3d',mode:'markers',x:res.Xh[0],y:res.Xh[1],z:res.Xh[2],
     marker:{size:ps,color:C.green,opacity:alpha}}],
     Object.assign({scene:scene(['X\u2081','X\u2082','X\u2083'],res.Xh,C)},common),{responsive:true});
@@ -226,15 +227,15 @@ function link(slider,text){
 
 var timer=null;
 function scheduleRun(){
-  var st=document.getElementById('status'); st.textContent='Simulating...';
+  var st=document.getElementById('status'); st.textContent='Running…';
   if(timer) clearTimeout(timer);
   timer=setTimeout(function(){
     var p=readParams();
-    if(!isFinite(p.beta)||!isFinite(p.h)||p.h===0||!isFinite(p.eps)||!p.warmup||!p.vispts){ st.textContent='Waiting for valid input...'; return; }
+    if(!isFinite(p.beta)||!isFinite(p.h)||p.h===0||!isFinite(p.eps)||!p.warmup||!p.vispts){ st.textContent='Check the inputs.'; return; }
     var ps=num('psize'), alpha=num('alpha');
     var t0=performance.now();
     draw(simulate(p),ps,alpha);
-    st.textContent='Done: '+p.vispts+' points ('+(p.warmup+p.vispts)+' iters) in '+((performance.now()-t0)/1000).toFixed(2)+'s.';
+    st.textContent='Plotted '+p.vispts+' steps after discarding '+p.warmup+' ('+((performance.now()-t0)/1000).toFixed(2)+' s).';
   },250);
 }
 
